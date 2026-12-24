@@ -15,7 +15,7 @@ const PROJECTS = [
         description: '3D modelling project created with Rhinoceros',
         cardImage: 'img/project-camo-card.jpg',
         detailImage: 'img/project-camo-detail.jpg',
-        detailVideo: 'img/Screen Recording 2026-11-25 at 10.19.15.mov',
+        detailVideo: 'img/camo-glasses.mp4',
         cardContain: true,
         detailContain: true,
         darkBg: false
