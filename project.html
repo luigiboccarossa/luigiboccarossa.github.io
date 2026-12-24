@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project — Luigi Boccarossa Design Portfolio</title>
+    <meta name="description" content="Project details from Luigi Boccarossa's UNIRSM Design portfolio across graphic design, 3D modelling, cinema and animation.">
+    <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="64x64" href="img/favicon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png">
+    <link rel="stylesheet" href="css/bootstrap-grid.css">
+    <link rel="stylesheet" href="css/portfolio.css">
+</head>
+<body class="project-page">
+
+<header class="site-header" id="site-header">
+    <div class="site-container">
+        <div class="navbar-bar">
+            <a href="index.html" class="nav-brand">boccarossa</a>
+            <nav class="nav-links" aria-label="Main navigation">
+                <a href="index.html#projects">projects</a>
+                <a href="index.html#about">about me</a>
+                <a href="index.html#contact">contact</a>
+            </nav>
+        </div>
+    </div>
+</header>
+
+<div class="floating-nav" id="floating-nav">
+    <div class="site-container floating-nav-inner">
+        <button class="hamburger-btn" id="hamburger-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="hamburger-menu">
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+        </button>
+        <nav class="hamburger-menu" id="hamburger-menu" aria-label="Quick navigation">
+            <a href="index.html">boccarossa</a>
+            <a href="index.html#projects">projects</a>
+            <a href="index.html#about">about me</a>
+            <a href="index.html#contact">contact</a>
+        </nav>
+    </div>
+</div>
+
+<main class="project-detail-main">
+    <div class="site-container">
+        <div class="row project-detail-grid">
+            <div class="col-12 col-lg-5">
+                <div class="project-detail-media contain" id="project-media">
+                    <img src="img/project-casuals.jpg" alt="CASUALS MONTECCHIO fan group crest logo" width="2628" height="2030">
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-7">
+                <div class="project-detail-info">
+                    <h1 class="project-detail-title" id="project-title">CASUALS MONTECCHIO</h1>
+                    <p class="project-detail-desc" id="project-desc">Logo created for the organised fan group of my town’s team, K-sport Montecchio Gallo.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="site-container">
+        <div class="footer-bar">
+            <span class="footer-copy">&copy; 2026 <a href="index.html" class="footer-brand-link">boccarossa</a> &mdash; <span class="footer-motto-inline">remember the dream</span></span>
+            <div class="footer-links">
+                <span>cookies policy</span>
+                <span>privacy policy</span>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script src="js/projects.js"></script>
+<script src="js/nav.js"></script>
+<script>
+    const params = new URLSearchParams(window.location.search);
+    const requestedId = params.get('id');
+    const currentIndex = PROJECTS.findIndex(function (p) {
+        return p.id === requestedId;
+    });
+    const safeIndex = currentIndex >= 0 ? currentIndex : 0;
+    const project = PROJECTS[safeIndex];
+
+    document.title = project.title + ' — boccarossa design portfolio';
+
+    const mediaBox = document.getElementById('project-media');
+    mediaBox.innerHTML = '';
+    mediaBox.classList.remove('dark-bg', 'contain');
+    if (project.darkBg) {
+        mediaBox.classList.add('dark-bg');
+    }
+    if (project.detailContain) {
+        mediaBox.classList.add('contain');
+    }
+
+    if (project.detailVideo) {
+        const video = document.createElement('video');
+        video.src = encodeURI(project.detailVideo);
+        if (project.detailImage) {
+            video.poster = project.detailImage;
+        }
+        video.autoplay = true;
+        video.loop = true;
+        video.muted = false;
+        video.playsInline = true;
+        video.controls = false;
+        video.disablePictureInPicture = true;
+        video.setAttribute('controlsList', 'nodownload nofullscreen noremoteplayback');
+        video.setAttribute('aria-label', project.title);
+        mediaBox.appendChild(video);
+
+        video.addEventListener('error', function () {
+            if (project.detailImage) {
+                const fallback = document.createElement('img');
+                fallback.src = project.detailImage;
+                fallback.alt = project.title;
+                video.replaceWith(fallback);
+            }
+        });
+
+        const playPromise = video.play();
+        if (playPromise !== undefined) {
+            playPromise.catch(function () {
+                video.muted = true;
+                video.play().catch(function () {});
+                const unlockAudio = function () {
+                    video.muted = false;
+                    video.play().catch(function () {});
+                };
+                document.addEventListener('pointerdown', unlockAudio, { once: true });
+                document.addEventListener('keydown', unlockAudio, { once: true });
+            });
+        }
+    } else if (project.detailSequence && project.detailSequence.length > 0) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'poster-sequence';
+
+        const slides = project.detailSequence.map(function (src, index) {
+            const img = document.createElement('img');
+            img.src = src;
+            img.alt = project.title + ' (' + (index + 1) + ')';
+            if (index === 0) {
+                img.classList.add('is-active');
+            }
+            wrapper.appendChild(img);
+            return img;
+        });
+
+        let currentSlide = 0;
+        setInterval(function () {
+            slides[currentSlide].classList.remove('is-active');
+            currentSlide = (currentSlide + 1) % slides.length;
+            slides[currentSlide].classList.add('is-active');
+        }, 1500);
+
+        mediaBox.appendChild(wrapper);
+    } else if (project.detailImage) {
+        const img = document.createElement('img');
+        img.src = project.detailImage;
+        img.alt = project.title;
+        mediaBox.appendChild(img);
+    } else {
+        const placeholder = document.createElement('div');
+        placeholder.className = 'project-thumb-placeholder';
+        mediaBox.appendChild(placeholder);
+    }
+
+    document.getElementById('project-title').textContent = project.title;
+    document.getElementById('project-desc').textContent = project.description;
+</script>
+</body>
+</html>
