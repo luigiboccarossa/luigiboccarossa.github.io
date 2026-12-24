@@ -59,10 +59,10 @@ const PROJECTS = [
         cardImage: 'img/project-errant.jpg',
         detailImage: 'img/project-errant.jpg',
         detailSequence: [
-            'img/errant/verde.png',
-            'img/errant/rosso.png',
-            'img/errant/viola.png',
-            'img/errant/blu.png'
+            'img/verde.png',
+            'img/rosso.png',
+            'img/viola.png',
+            'img/blu.png'
         ],
         cardContain: true,
         detailContain: true,
